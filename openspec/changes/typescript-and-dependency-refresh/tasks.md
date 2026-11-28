@@ -43,8 +43,8 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Run the whole stack under Tilt from a fresh frontend build and practise one exercise end to end: hear the audio, type, check, advance. Verify: no console errors, and the behaviour is the same as on `main`
-- [ ] 7.2 Push the branch and confirm that every CI job is green: chart, pytest, typecheck, vitest, playwright, smoke. Verify: the PR's check list
+- [x] 7.1 Run the whole stack under Tilt from a fresh frontend build and practise one exercise end to end: hear the audio, type, check, advance. Verify: no console errors, and the behaviour is the same as on `main`
+- [x] 7.2 Push the branch and confirm that every CI job is green: chart, pytest, typecheck, vitest, playwright, smoke. Verify: the PR's check list
 - [x] 7.3 Run `openspec validate typescript-and-dependency-refresh --strict`. Verify: it passes
 
 ## Workflow follow-up
