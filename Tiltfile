@@ -276,7 +276,15 @@ if not CI_PREBUILT:
             # and the browser updates without a pod restart or a page reload.
             sync("./src/frontend/src", "/app/src"),
             sync("./src/frontend/index.html", "/app/index.html"),
-            sync("./src/frontend/vite.config.js", "/app/vite.config.js"),
+            sync("./src/frontend/vite.config.ts", "/app/vite.config.ts"),
+            # What the typecheck button reads besides src/ and e2e/. Without
+            # these a tsconfig edit forces a full rebuild, the fallback for a
+            # file in the context that no sync claims.
+            sync("./src/frontend/env.d.ts", "/app/env.d.ts"),
+            sync("./src/frontend/tsconfig.json", "/app/tsconfig.json"),
+            sync("./src/frontend/tsconfig.app.json", "/app/tsconfig.app.json"),
+            sync("./src/frontend/tsconfig.vitest.json", "/app/tsconfig.vitest.json"),
+            sync("./src/frontend/tsconfig.node.json", "/app/tsconfig.node.json"),
             # The suites the buttons below run live in the pod too, so a spec is
             # edited and re-run without a rebuild. Without these two lines a
             # change to either forces a full image build — Tilt's fallback for a
@@ -287,7 +295,7 @@ if not CI_PREBUILT:
             # file removed here stays in the pod and keeps being run until the
             # next full rebuild.
             sync("./src/frontend/e2e", "/app/e2e"),
-            sync("./src/frontend/playwright.config.js", "/app/playwright.config.js"),
+            sync("./src/frontend/playwright.config.ts", "/app/playwright.config.ts"),
         ] if DEV_MODE else [],
     )
 
@@ -591,6 +599,17 @@ if DEV_MODE:
     text="Run frontend tests",
     icon_name="science",
     argv=in_frontend_pod('kubectl exec -n %s "$POD" -- npm run test' % NAMESPACE),
+  )
+
+# The type check, which CI runs as a job of its own, next to the unit suite.
+# Neither Vite nor Vitest checks types, so this is the only thing that does.
+if DEV_MODE:
+  cmd_button(
+    "frontend:typecheck",
+    resource="frontend",
+    text="Type-check frontend",
+    icon_name="spellcheck",
+    argv=in_frontend_pod('kubectl exec -n %s "$POD" -- npm run typecheck' % NAMESPACE),
   )
 
 # Two flags, both of which the suite needs *here* and nowhere else.

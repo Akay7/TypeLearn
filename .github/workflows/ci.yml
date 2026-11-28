@@ -263,6 +263,27 @@ jobs:
       - name: Run the unit suite inside the frontend test image
         run: docker run --rm "${IMAGE}:${TAG}-test" npm run test
 
+  # Vite and Vitest strip types without checking them, so a type error no test
+  # happens to exercise would otherwise pass every other job. Run in the same
+  # test image, against the node_modules that would ship.
+  typecheck:
+    runs-on: ubuntu-latest
+    needs: [setup, build-frontend]
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ${{ needs.setup.outputs.frontend_image }}
+      TAG: ${{ needs.setup.outputs.candidate_tag }}
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Type-check the frontend inside its test image
+        run: docker run --rm "${IMAGE}:${TAG}-test" npm run typecheck
+
   playwright:
     runs-on: ubuntu-latest
     needs: [setup, build-frontend]
@@ -347,7 +368,7 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
-    needs: [setup, chart, pytest, vitest, playwright, smoke]
+    needs: [setup, chart, pytest, typecheck, vitest, playwright, smoke]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: read

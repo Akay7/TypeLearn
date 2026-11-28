@@ -19,7 +19,7 @@ Create the repo structure, project scaffolds, and runtime configs. No code runs 
 | Add Poetry deps | `poetry add django strawberry-graphql-django strawberry psycopg[binary] django-cors-headers gunicorn Pillow pytest pytest-django` | [Poetry add docs](https://python-poetry.org/docs/cli/#poetry-add) |
 | Init Vue frontend | `npm create vue@latest frontend -- --default` | [Vue docs](https://vuejs.org/guide/quick-start.html) or `npm create vite@latest frontend -- --template vue` |
 | Add Vue deps | `npm install pinia`, `npm install -D tailwindcss @tailwindcss/vite` | [Tailwind CSS Vite guide](https://tailwindcss.com/docs/installation/using-vite) |
-| Wire Tailwind | Add `tailwindcss()` to `plugins` in `vite.config.js`, then `@import "tailwindcss";` in the main stylesheet | Tailwind 4 has no `init` command and needs no `tailwind.config.js` or PostCSS/autoprefixer setup |
+| Wire Tailwind | Add `tailwindcss()` to `plugins` in `vite.config.ts`, then `@import "tailwindcss";` in the main stylesheet | Tailwind 4 has no `init` command and needs no `tailwind.config.js` or PostCSS/autoprefixer setup |
 | Init podman network | `podman network create typelearn-net` | [Podman docs](https://docs.podman.io/) |
 | Prepare podman-compose files | Create `podman-compose.yml` defining `db` service with `postgres:17` image, `typelearn-net` network, and persistent volume; add `db.env` with `POSTGRES_PASSWORD` and `POSTGRES_DB` | [podman-compose docs](https://github.com/containers/podman-compose) |
 | Create `.gitignore` | Exclude `data/`, `__pycache__`, `.venv/`, `db.env`, `node_modules/` | |

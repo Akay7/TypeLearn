@@ -1,14 +1,39 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import type { Language } from '../i18n'
 import { useSettingsStore } from '../stores/settings'
+
+type Settings = ReturnType<typeof useSettingsStore>
+
+/** A setting chosen from a few named values. */
+type RadioField = 'virtualKeyboardOverride' | 'onScreenKeyboardVisible'
+
+/** A setting that is simply on or off. */
+type CheckboxField = 'showCompletionStats' | 'showTranslation'
+
+interface RadioGroup<F extends RadioField> {
+  field: F
+  title: string
+  kind: 'radiogroup'
+  options: { value: Settings[F]; label: string; description: string }[]
+}
+
+interface CheckboxGroup {
+  field: CheckboxField
+  kind: 'checkbox'
+  label: string
+  description: string
+}
+
+type Group = RadioGroup<'virtualKeyboardOverride'> | RadioGroup<'onScreenKeyboardVisible'> | CheckboxGroup
 
 const settings = useSettingsStore()
 const { t } = useI18n()
 
 const open = ref(false)
-const root = ref(null)
+const root = ref<HTMLElement | null>(null)
 
 // Four independent settings, one menu. The first two are each a `field` on
 // the settings store plus a small set of named values, and share one
@@ -18,7 +43,7 @@ const root = ref(null)
 // A computed, not a plain constant: `t(...)` reads the active locale
 // reactively, but an array built from it once at module load would not
 // follow a later change to `settings.interfaceLanguage`.
-const GROUPS = computed(() => [
+const GROUPS = computed((): Group[] => [
   {
     field: 'virtualKeyboardOverride',
     title: t('settings.keyboardOverride.title'),
@@ -87,7 +112,7 @@ const GROUPS = computed(() => [
 // whichever one is currently active — the universal convention for a
 // language picker, and the only choice that stays readable to a learner who
 // cannot yet read the active language at all.
-const LANGUAGES = [
+const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'Français' },
   { value: 'de', label: 'Deutsch' },
@@ -96,12 +121,12 @@ const LANGUAGES = [
   { value: 'hu', label: 'Magyar' },
 ]
 
-function choose(group, value) {
+function choose<F extends RadioField>(group: RadioGroup<F>, value: Settings[F]) {
   settings[group.field] = value
   open.value = false
 }
 
-function toggle(group) {
+function toggle(group: CheckboxGroup) {
   settings[group.field] = !settings[group.field]
   open.value = false
 }
@@ -109,13 +134,14 @@ function toggle(group) {
 // A menu that only closes on its own toggle traps a learner who taps away
 // from it to get back to the exercise — the field beneath it stays reachable
 // for typing, so a stray click there should dismiss the menu, not fight it.
-function onDocumentClick(event) {
-  if (open.value && root.value && !root.value.contains(event.target)) {
+function onDocumentClick(event: MouseEvent) {
+  // A click's target is always a Node; `contains` takes nothing else.
+  if (open.value && root.value && !root.value.contains(event.target as Node | null)) {
     open.value = false
   }
 }
 
-function onKeydown(event) {
+function onKeydown(event: KeyboardEvent) {
   if (open.value && event.key === 'Escape') {
     open.value = false
   }

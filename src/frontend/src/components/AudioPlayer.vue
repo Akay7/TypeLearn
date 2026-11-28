@@ -1,14 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-defineProps({
-  src: { type: String, required: true },
-})
+defineProps<{
+  src: string
+}>()
 
-const audio = ref(null)
+const audio = ref<HTMLAudioElement | null>(null)
 
 // True once the browser has refused to start the clip on its own. Local state,
 // and the component is keyed on the exercise, so it re-derives itself every
@@ -23,19 +23,23 @@ const blocked = ref(false)
 const playing = ref(false)
 
 async function attemptPlay() {
+  if (!audio.value) return
+
   try {
     await audio.value.play()
     blocked.value = false
   } catch (error) {
     // Autoplay policies differ across browsers and none of them are worth
     // predicting: attempt playback, and treat a refusal as a state to show.
-    blocked.value = error.name === 'NotAllowedError'
+    // `play()` rejects with a DOMException, whose name says why.
+    blocked.value = error instanceof DOMException && error.name === 'NotAllowedError'
     console.error('Could not play the clip:', error)
   }
 }
 
 /** Only ever called once, on mount: the exercise's own clip, from the start. */
 function playFromStart() {
+  if (!audio.value) return
   audio.value.currentTime = 0
   return attemptPlay()
 }
@@ -48,6 +52,8 @@ function playFromStart() {
  * on its own starts over.
  */
 function toggle() {
+  if (!audio.value) return
+
   if (playing.value) {
     audio.value.pause()
     return
@@ -101,7 +107,7 @@ onBeforeUnmount(() => audio.value?.pause())
          pushed down by exactly the room the prompt needs instead of being
          overlapped by it — the earlier absolute-positioned version left it
          overlapping AnswerInput once it was no longer off to the side.
-         From `sm` up (the same phone/tablet line `lib/device.js`
+         From `sm` up (the same phone/tablet line `lib/device.ts`
          classifies on) there is room to the side instead, so it goes back
          to sitting there, out of flow: in the flow at that width it would
          widen the row and shove the button off the page's centre line,

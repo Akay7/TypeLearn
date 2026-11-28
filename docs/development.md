@@ -225,9 +225,16 @@ The frontend suites run on the host:
 ```bash
 cd src/frontend
 npm install
+npm run typecheck         # vue-tsc, over src/, the tests, e2e/ and the configs
 npm run test              # vitest, over the pure logic in src/lib/ and the store
 npm run test:e2e          # playwright, driving Chromium against its own dev server
 ```
+
+The frontend is TypeScript, `strict` throughout. Vite and Vitest strip the types
+without checking them, so `npm run typecheck` is the only thing that does; CI runs
+it as a job of its own, and the Tilt UI has a button for it beside the test
+buttons. TypeScript is pinned to 6.0: 7.0, the native compiler, cannot check
+`.vue` files yet.
 
 ### Working on one piece at a time
 

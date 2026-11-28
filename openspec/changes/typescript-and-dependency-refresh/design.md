@@ -71,6 +71,18 @@ keep their current shape: a major-version cap, with a minor-version cap for
 - GitHub Actions move to their latest majors. The Tilt install script and the
   kind version that CI pins also get checked.
 
+### 3a. TypeScript is pinned to 6.0, the one exception to "latest"
+`typescript` is `~6.0.3`, not the latest 7.x. TypeScript 7.0 is the native Go
+compiler, and it has no JS compiler API (`createProgram`, `lib/tsc`), which
+vue-tsc depends on. vue-tsc 3.3.14, the latest, crashes on startup against it.
+Under TS 7, `.vue` files can only be checked through TS 7.1's content mappers
+(in beta) plus a Vue content mapper that has not been merged yet
+(vuejs/language-tools#6170).
+*Alternatives:* use TS 7 for `.ts` and TS 6 under vue-tsc for `.vue`, which
+means two compilers and two configs to keep in step; or use TS 7 and leave
+`.vue` files unchecked, which gives up checking props, emits and templates.
+Moving to TS 7.1 is a follow-up, once vue-tsc or its successor supports it.
+
 ### 4. A complete migration with no `allowJs` phase
 Rename and type every file in one pass. With about 6k lines the cost is modest,
 and a mixed codebase would need `allowJs`/`checkJs` scaffolding that we would
@@ -117,11 +129,17 @@ Write `defineProps<{ … }>()` with `withDefaults` where a default exists, and
 runtime validation from the types, so the two cannot disagree.
 
 ### 9. Locale messages are typed from `en.json`
-`createI18n` is given `MessageSchema = typeof en`, so a `t('…')` key that does
-not exist in English is a type error, on top of the existing `keys.test`
-check. If vue-i18n's typing turns out too awkward with `tPlural`, fall back to
-untyped keys and note it in the commit. This decision is about convenience; it
-does not change any behaviour.
+`createI18n` is given `MessageSchema = typeof en`, and `DefineLocaleMessage` is
+augmented with it, so every component's `t('…')` gets editor completion from
+the English catalog. This decision is about convenience and changes no
+behaviour.
+*Finding during implementation:* this gives completion, not checking. vue-i18n
+11's `t()` accepts any string next to the schema's keys, so a misspelled key
+still compiles, whether it goes through `i18n.global.t`,
+`useI18n<{ message: MessageSchema }>()`, or the global scope. Turning a typo
+into an error would mean wrapping `t` in every component, which is a refactor
+this change rules out. `keys.test` still guards the catalogs. A component's
+keys stay unchecked, as they were before.
 
 ### 10. The type check is its own CI job, and it runs in the test image
 `npm run typecheck` runs `vue-tsc --build`. In CI it is a job next to `vitest`

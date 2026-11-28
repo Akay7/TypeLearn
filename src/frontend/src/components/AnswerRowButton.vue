@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -8,12 +8,12 @@ import { useI18n } from 'vue-i18n'
 // the two have to be the same size whichever label a locale gives them —
 // which is why this one component draws both, rather than each caller
 // sizing its own.
-defineProps({
+defineProps<{
   // What the button says, and its accessible name at every width.
-  label: { type: String, required: true },
+  label: string
   // What it shows instead below `md`, where it is a circle.
-  glyph: { type: String, required: true },
-})
+  glyph: string
+}>()
 
 const { t } = useI18n()
 

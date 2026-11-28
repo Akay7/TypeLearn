@@ -1,0 +1,13 @@
+// The root only lists the three projects. Each one covers code that runs in a
+// different global environment: the app in the browser, the unit tests under
+// Vitest (happy-dom or plain Node), and the build and e2e configuration in Node.
+// With a single project, browser code could call Node APIs and still compile.
+// `npm run typecheck` checks all three.
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.vitest.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
