@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -35,7 +35,8 @@ const symbolCount = computed(() =>
       {{ t('sentence.empty') }}
     </p>
 
-    <template v-else>
+    <!-- 'ready', which always has an exercise: the deck is not empty. -->
+    <template v-else-if="store.current">
       <!-- Tight leading, not relaxed: a sentence is one or two lines and the
            space under it is better spent on the keyboard. -->
       <p lang="th" class="text-5xl leading-tight font-medium">

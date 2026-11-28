@@ -8,10 +8,10 @@ authors = [
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12,<4.0"
 dependencies = [
-    "django>=6.1.2,<7.0",
-    "strawberry-graphql-django>=0.93.0,<0.94.0",
-    "psycopg[binary]>=3.3.6,<4.0.0",
-    "gunicorn>=26.2.0,<27.0.0",
+    "django>=6.1.3,<7.0",
+    "strawberry-graphql-django>=0.97.0,<0.98.0",
+    "psycopg[binary]>=3.3.9,<4.0.0",
+    "gunicorn>=27.0.1,<28.0.0",
     # Django's own static files — the admin's CSS — are served by the
     # application in every environment. They are a fixed set collected into the
     # image at build time, which is what WhiteNoise is for; the ingested clips
@@ -20,12 +20,12 @@ dependencies = [
     "whitenoise>=6.12,<7.0",
     # Reads the committed machine-translation fixture
     # (exercises/fixtures/translations/) when `load_translations` runs.
-    "pyyaml>=6.0,<7.0",
+    "pyyaml>=6.0.4,<7.0",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1,<10.0.0",
+    "pytest>=9.2.0,<10.0.0",
     "pytest-django>=4.14.0,<5.0.0",
     # The debugger is attached to the running container, so it ships in the dev
     # image rather than being installed on a developer's host.

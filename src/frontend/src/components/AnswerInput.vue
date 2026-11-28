@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -11,7 +11,7 @@ const store = useExerciseStore()
 const settings = useSettingsStore()
 const { t } = useI18n()
 
-const field = ref(null)
+const field = ref<HTMLInputElement | null>(null)
 
 // The learner should be able to start typing on their own keyboard without
 // clicking first; the on-screen keys are careful not to steal this focus.

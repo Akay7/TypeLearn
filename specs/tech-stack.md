@@ -80,6 +80,7 @@ branch is the one nobody has ever rendered.
 | Layer | Choice | Version | Reason |
 |---|---|---|---|
 | Framework | Vue | latest | Reactivity, options + composition API, smaller than Angular |
+| Language | TypeScript, `strict` | 6.0 | Types the GraphQL responses, the stores and component props; checked by `vue-tsc`, which does not support TypeScript 7 yet |
 | Build | Vite | latest | Fast HMR, modern, lighter than webpack |
 | State | Pinia | latest | Official Vue store, simpler than Vuex |
 | Routing | vue-router | latest | Official, well-integrated |
@@ -180,9 +181,10 @@ TypeLearn/
 │   │       └── utils.py
 │   └── frontend/
 │       ├── package.json
-│       ├── vite.config.js
+│       ├── tsconfig.json
+│       ├── vite.config.ts
 │       └── src/
-│           ├── main.js
+│           ├── main.ts
 │           ├── App.vue
 │           └── components/
 ├── chart/                         # The stack: one chart, rendered per environment

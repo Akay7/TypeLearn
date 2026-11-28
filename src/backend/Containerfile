@@ -14,7 +14,7 @@
 # and configuration arrives through the environment.
 
 # ---- builder ---------------------------------------------------------------
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 
 # UV_LINK_MODE=copy: the cache sits on a different layer from /app, where a
 # hardlink cannot reach, so uv would warn on every sync and fall back anyway.
@@ -27,7 +27,7 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
 
 # Pinned: an unpinned installer is an unpinned build, however locked the
 # dependencies it installs are.
-RUN pip install --no-cache-dir uv==0.12.10
+RUN pip install --no-cache-dir uv==0.13.10
 
 WORKDIR /app
 
@@ -40,7 +40,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev && rm -rf "$UV_CACHE_DIR"
 
 # ---- runtime (what a deployment runs) --------------------------------------
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

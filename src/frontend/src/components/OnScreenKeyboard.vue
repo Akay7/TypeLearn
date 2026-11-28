@@ -1,8 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { FINGER_NAMES, keyboardModel, layoutsAvailable, reach } from '../lib/keyboard'
+import {
+  FINGER_NAMES,
+  keyboardModel,
+  layoutsAvailable,
+  reach,
+  type Cell,
+  type Finger,
+  type Layout,
+  type Modifier,
+} from '../lib/keyboard'
 import { hasDiverged, nextExpected } from '../lib/checking'
 import { useExerciseStore } from '../stores/exercise'
 
@@ -11,9 +20,9 @@ const { t } = useI18n()
 // The keyboard renders the layout it is handed and knows nothing about which
 // one it is: how many layers it has, which modifiers reach them, what the keys
 // type, and how a keycap is labelled are all the layout's answers.
-const props = defineProps({
-  layout: { type: Object, required: true },
-})
+const props = defineProps<{
+  layout: Layout
+}>()
 
 const store = useExerciseStore()
 
@@ -25,7 +34,7 @@ const available = computed(() => layoutsAvailable(props.layout))
 // What is on screen: which layout, and which modifier is held. Both follow the
 // next expected character, and both can be moved by the learner.
 const shown = ref(props.layout)
-const modifier = ref(null)
+const modifier = ref<Modifier | null>(null)
 
 // Everything drawn, for this layout in this modifier state: rows of cells, each
 // knowing what it is and what pressing it does. Deciding that here rather than
@@ -84,7 +93,7 @@ const KEY_CLASSES = 'relative h-12 rounded-lg text-lg transition-colors'
 // and J: a short bar on the key an index finger rests on when it isn't
 // reaching anywhere, so a learner has an anchor to return to. A bar, not a
 // dot: a round dot reads as the dotted circle Kedmanee already draws under a
-// combining mark's label (◌ + the mark itself, in kedmanee.js) — and ่, the
+// combining mark's label (◌ + the mark itself, in kedmanee.ts) — and ่, the
 // right index finger's own home key, is one of those marks, so a dot there
 // would be mistaken for the character rather than an indicator about it. The
 // bar sits on its own visual channel regardless — a shape at the bottom of
@@ -104,7 +113,7 @@ const HOME_MARKER_CLASSES =
 // its own, the right index finger gets a different shade of the same blue —
 // close enough to read as "the other index finger" rather than an unrelated
 // finger, distinct enough to tell the two apart.
-const FINGER_TINT = {
+const FINGER_TINT: Record<Finger, string> = {
   'l-pinky': 'bg-rose-500/15 hover:bg-rose-500/30 dark:bg-rose-400/20 dark:hover:bg-rose-400/35',
   'l-ring': 'bg-amber-500/15 hover:bg-amber-500/30 dark:bg-amber-400/20 dark:hover:bg-amber-400/35',
   'l-middle': 'bg-emerald-500/15 hover:bg-emerald-500/30 dark:bg-emerald-400/20 dark:hover:bg-emerald-400/35',
@@ -130,16 +139,16 @@ const LEGEND = computed(() => [
   { finger: 'thumb', name: t('keyboard.finger.thumb'), swatch: 'bg-violet-500/40' },
 ])
 
-const tint = (finger) => FINGER_TINT[finger] ?? ''
-// `FINGER_NAMES` (board.js) stays in English: it is the keyboard's own
+const tint = (finger: Finger) => FINGER_TINT[finger] ?? ''
+// `FINGER_NAMES` (board.ts) stays in English: it is the keyboard's own
 // domain model, shared with the layout/finger logic and its tests, not a
 // piece of interface chrome — the interface language governs the legend
 // above and the on-screen text below, not this per-key tooltip.
-const fingerName = (finger) => FINGER_NAMES[finger] ?? ''
+const fingerName = (finger: Finger) => FINGER_NAMES[finger] ?? ''
 
 // Read out alongside the finger name, so the marker means the same thing to a
 // screen reader that it does visually.
-const homeSuffix = (cell) => (cell.home ? t('keyboard.restPositionSuffix') : '')
+const homeSuffix = (cell: Cell) => (cell.kind === 'char' && cell.home ? t('keyboard.restPositionSuffix') : '')
 
 // Now that the key backgrounds carry finger colour, an indigo highlight would
 // be one more hue competing with them. Maximum contrast against every tint,
@@ -157,7 +166,7 @@ const homeSuffix = (cell) => (cell.home ? t('keyboard.restPositionSuffix') : '')
 const ACTIVE_CLASSES = 'ring-2 ring-inset ring-black font-semibold dark:ring-white'
 
 /** Whether this cell is the one worth pressing right now. */
-function highlighted(cell) {
+function highlighted(cell: Cell) {
   if (cell.kind === 'char') {
     return cell.char === nextChar.value
   }
@@ -169,7 +178,7 @@ function highlighted(cell) {
   return cell.action === 'backspace' && diverged.value
 }
 
-function press(cell) {
+function press(cell: Cell) {
   if (cell.kind === 'char') {
     store.append(cell.char)
   } else if (cell.kind === 'modifier') {
@@ -222,7 +231,7 @@ const SWITCH_WIDTH = 'w-14'
                newline between the label text and the next element into a
                literal trailing space in the button's text content, on every
                key regardless of `cell.home` — which broke exact-text
-               assertions like `toContain('ฏ')` in practice.spec.js. -->
+               assertions like `toContain('ฏ')` in practice.spec.ts. -->
           <button
             v-for="cell in row.cells"
             :key="cell.kind === 'char' ? cell.char : cell.id"
@@ -244,7 +253,7 @@ const SWITCH_WIDTH = 'w-14'
             :aria-pressed="cell.kind === 'modifier' ? cell.active : undefined"
             @mousedown.prevent
             @click="press(cell)"
-          >{{ cell.label }}<span v-if="cell.home" :class="HOME_MARKER_CLASSES" aria-hidden="true" /></button>
+          >{{ cell.label }}<span v-if="cell.kind === 'char' && cell.home" :class="HOME_MARKER_CLASSES" aria-hidden="true" /></button>
         </div>
 
         <div class="flex w-full justify-center gap-1">

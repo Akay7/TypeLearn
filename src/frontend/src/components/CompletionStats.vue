@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -23,11 +23,11 @@ const store = useExerciseStore()
 const stats = useStatsStore()
 const { t } = useI18n()
 
-const nextButton = ref(null)
+const nextButton = ref<InstanceType<typeof AnswerRowButton> | null>(null)
 
 // One table row per counter. Each is both the counter's name in the stats
 // store and its label's key under `stats.` in the locale files.
-const counters = ['symbolsCorrect', 'keysPressed', 'exercisesCompleted']
+const counters = ['symbolsCorrect', 'keysPressed', 'exercisesCompleted'] as const
 
 /**
  * Advances on Enter, the same way the answer field's `@keyup.enter` used to
@@ -53,7 +53,7 @@ const counters = ['symbolsCorrect', 'keysPressed', 'exercisesCompleted']
  * field — a suggested translation, say — where it means a new line, not
  * "next".
  */
-function onKeyup(event) {
+function onKeyup(event: KeyboardEvent) {
   if (typingElsewhere(event)) return
   if (event.key === 'Enter' && document.activeElement !== nextButton.value?.$el) {
     store.next()

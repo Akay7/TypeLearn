@@ -18,12 +18,14 @@
 # alternative — a plain node base plus `npx playwright install --with-deps` —
 # fetches a browser build from cdn.playwright.dev on every layer-cache miss,
 # which is slow and fails the whole image build whenever that CDN is slow or
-# unreachable. It ships the same Node 24 as node:24-slim.
+# unreachable. It ships Node 26, the same major as node:26-slim in the bundle
+# stage below. The two must move together: bumping this tag means checking
+# `node --version` in it and moving the bundle base to match.
 #
 # The tag must track the @playwright/test version in package.json: Playwright
 # checks the two at runtime and a mismatch means the bundled browser is the
 # wrong revision for the client library.
-FROM mcr.microsoft.com/playwright:v1.63.0-noble AS build
+FROM mcr.microsoft.com/playwright:v1.65.1-noble AS build
 
 WORKDIR /app
 
@@ -43,7 +45,7 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 # image must not depend on the Playwright base, so a slow pull or a browser CVE
 # never reaches the deployment path. dist/ is a pure function of the lockfile and
 # the source, so the two installs cannot drift in a way that reaches production.
-FROM node:24-slim AS bundle
+FROM node:26-slim AS bundle
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

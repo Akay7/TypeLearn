@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { MAX_TRANSLATION_LENGTH, useTranslationStore } from '../stores/translation'
+import { MAX_TRANSLATION_LENGTH, useTranslationStore, type Rating } from '../stores/translation'
 import { useExerciseStore } from '../stores/exercise'
 
 const translation = useTranslationStore()
@@ -17,9 +17,9 @@ const formOpen = ref(false)
 const draft = ref('')
 const sending = ref(false)
 // An i18n key: the last thing to tell the learner about rating or suggesting.
-const message = ref(null)
+const message = ref<string | null>(null)
 const thanked = ref(false)
-const textarea = ref(null)
+const textarea = ref<HTMLTextAreaElement | null>(null)
 
 // Everything here belongs to one exercise in one language.
 watch(
@@ -47,7 +47,7 @@ function closeForm() {
   message.value = null
 }
 
-async function rate(value) {
+async function rate(value: Rating) {
   message.value = await translation.rate(value)
 }
 
@@ -78,7 +78,8 @@ async function submit() {
     <!-- The same reserved height in every state, so the keyboard below stays
          put while a translation arrives or an exercise has none. -->
     <div v-else class="flex min-h-8 w-full items-center justify-center gap-2">
-      <template v-if="translation.state === 'ready'">
+      <!-- 'ready' always has a translation; the second test only says so. -->
+      <template v-if="translation.state === 'ready' && translation.current">
         <!-- A button so the whole translation is reachable by keyboard, not
              only by tapping clamped text. Marked with its language, the way
              the sentence above is marked Thai. -->
