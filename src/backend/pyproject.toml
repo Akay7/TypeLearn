@@ -8,9 +8,9 @@ authors = [
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12,<4.0"
 dependencies = [
-    "django>=6.1.3,<7.0",
-    "strawberry-graphql-django>=0.97.0,<0.98.0",
-    "psycopg[binary]>=3.3.9,<4.0.0",
+    "django>=6.1.4,<7.0",
+    "strawberry-graphql-django>=0.99.2,<0.100.0",
+    "psycopg[binary]>=3.3.10,<4.0.0",
     "gunicorn>=27.0.1,<28.0.0",
     # Django's own static files — the admin's CSS — are served by the
     # application in every environment. They are a fixed set collected into the

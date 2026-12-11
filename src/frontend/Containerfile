@@ -25,7 +25,7 @@
 # The tag must track the @playwright/test version in package.json: Playwright
 # checks the two at runtime and a mismatch means the bundled browser is the
 # wrong revision for the client library.
-FROM mcr.microsoft.com/playwright:v1.65.1-noble AS build
+FROM mcr.microsoft.com/playwright:v1.66.0-noble AS build
 
 WORKDIR /app
 
