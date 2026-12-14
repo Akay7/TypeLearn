@@ -130,6 +130,16 @@ from values. It carries `helm.sh/resource-policy: keep`, so `helm uninstall`
 removes the workloads and leaves the data — recovering from a stray Cluster is
 one `kubectl delete`, and recovering from a deleted database is not.
 
+No PostgreSQL version is pinned: with `postgres.image` empty, a new database
+gets the CloudNativePG operator's default image, the newest PostgreSQL that
+operator ships. CNPG writes that image into the Cluster when it creates it, so
+an existing database stays on its version; to move it, set `postgres.image` to a
+newer one (CNPG rolls a minor update and runs `pg_upgrade` for a major, within
+one Debian release). Once set, keep it set: emptying it lets the operator
+substitute its own default, which on a different major starts an upgrade. When
+restoring a backup into a new database, set `postgres.image` to the backup's
+major version — a physical backup only restores into the same major.
+
 `postgres.enabled: false` creates none and points the backend at
 `externalDatabase` instead, so a managed Postgres is a values change rather than
 a fork of the chart.

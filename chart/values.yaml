@@ -152,9 +152,14 @@ postgres:
   # so a managed Postgres is a values change rather than a fork of this chart.
   enabled: true
   instances: 1
-  # Pinned to 17 to match the project's specs. CNPG's own default is newer;
-  # moving is a decision with its own reasons.
-  image: ghcr.io/cloudnative-pg/postgresql:17
+  # Empty: a new database gets the CloudNativePG operator's default image, i.e.
+  # the newest PostgreSQL that operator ships. Set it (e.g.
+  # ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie) to choose one.
+  # CNPG writes its default into the Cluster at creation, so an existing database
+  # stays on its version until this value names a newer one. Never empty this on a
+  # release that already set it: Helm drops imageName from the Cluster, the
+  # operator fills in its own default, and a different major starts a pg_upgrade.
+  image: ""
   database: typelearn
   owner: typelearn
   # Collation/ctype for the initial database, e.g. en_US.UTF-8. Empty keeps

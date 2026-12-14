@@ -21,7 +21,9 @@ metadata:
     helm.sh/resource-policy: keep
 spec:
   instances: {{ .Values.postgres.instances }}
-  imageName: {{ .Values.postgres.image }}
+  {{- with .Values.postgres.image }}
+  imageName: {{ . }}
+  {{- end }}
   storage:
     size: {{ .Values.postgres.storage.size }}
     {{- with .Values.postgres.storage.storageClass }}

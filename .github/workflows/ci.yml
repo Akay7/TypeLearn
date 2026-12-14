@@ -216,7 +216,7 @@ jobs:
       TAG: ${{ needs.setup.outputs.candidate_tag }}
     services:
       postgres:
-        image: postgres:17
+        image: postgres:latest
         env:
           POSTGRES_DB: typelearn
           POSTGRES_USER: typelearn

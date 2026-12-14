@@ -14,7 +14,7 @@ flowchart TD
         gw["Gateway<br>Calico's Gateway API"]
         be["Django backend<br>Strawberry schema → models → ORM"]
         fe["Frontend<br>Vite dev server, or nginx + built bundle"]
-        db[("PostgreSQL 17<br>run by CloudNativePG")]
+        db[("PostgreSQL<br>run by CloudNativePG")]
         media[("Media volume<br>the ingested clips")]
     end
 
